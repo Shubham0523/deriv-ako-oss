@@ -18,8 +18,11 @@ export function parseEnv(text) {
   return values;
 }
 
+// A quoted value followed by an inline comment: KEY="a b" # note
+const QUOTED_THEN_COMMENT = /^("(?:[^"\\]|\\.)*"|'[^']*')\s+#.*$/;
+
 function unquote(value) {
-  const trimmed = value.trim();
+  const trimmed = value.trim().replace(QUOTED_THEN_COMMENT, "$1");
   if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) {
     return trimmed.slice(1, -1).replace(/\\(.)/g, (_, char) => (char === "n" ? "\n" : char));
   }

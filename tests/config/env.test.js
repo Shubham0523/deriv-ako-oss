@@ -28,6 +28,21 @@ test("parseEnv reads plain, quoted, exported and commented lines", () => {
   });
 });
 
+test("parseEnv drops a comment after a quoted value", () => {
+  const values = parseEnv(
+    [
+      'OPENAI_API_KEY="sk-test" # the team key',
+      "GITHUB_APP_PRIVATE_KEY_PATH='./secrets/app.pem' # moved here",
+      'HASH_INSIDE="a # b"',
+    ].join("\n"),
+  );
+  assert.deepEqual(values, {
+    OPENAI_API_KEY: "sk-test",
+    GITHUB_APP_PRIVATE_KEY_PATH: "./secrets/app.pem",
+    HASH_INSIDE: "a # b",
+  });
+});
+
 test("updateEnvText replaces keys in place and keeps other lines", () => {
   const before = "# mine\nKEEP=1\nGITHUB_APP_ID=1\n";
   const after = updateEnvText(before, { GITHUB_APP_ID: "42", NEW_KEY: "two words" }, { section: "Added" });
